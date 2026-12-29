@@ -1,4 +1,4 @@
-# Builds the Windows download: SOLUNA-EXP-Overlay-v<version>.zip
+# Builds the downloads: SOLUNA-EXP-Overlay-v<version>.zip for Windows, and a .dmg each for Apple Silicon and Intel Macs.
 #
 # Run it by hand (Actions tab > Build > Run workflow) to get the zip on the run's page, or push a tag like
 # v0.1.0 that matches VERSION in maple_exp.py to also make a DRAFT release with the zip (publish it by hand).
@@ -70,8 +70,76 @@ jobs:
             ${{ steps.sum.outputs.zip }}
             release/SHA256SUMS.txt
 
+  macos:
+    # The Mac downloads: a .dmg for Apple Silicon and one for Intel, made by build_macos.py with its own Tesseract
+    # (built here from pinned sources for macOS 14 and up: Homebrew's needs the runner's own, much newer macOS),
+    # then checked by check_macos.py with Homebrew moved aside. Read-only token, like the Windows build.
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]     # Apple Silicon, Intel (pinned: macos-latest moves)
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install the packages (exact files, each checked by its SHA-256)
+        run: python -m pip install --require-hashes -r requirements-build-mac.txt
+      - name: Build Tesseract from pinned sources (for macOS 14 and up, nothing from Homebrew)
+        run: python build_macos.py tesseract "$RUNNER_TEMP/tess"
+      - name: Tests
+        run: |
+          export PATH="$RUNNER_TEMP/tess/bin:$PATH"
+          python tests/test_soluna.py
+          python tests/test_logic.py
+          python tests/test_ocr.py
+          python tests/test_v2.py
+      - name: Build
+        env:
+          TESSERACT_PREFIX: ${{ runner.temp }}/tess
+        run: python build_macos.py
+      - name: Move Homebrew aside (nothing may come from it now)
+        run: |
+          cellar="$(brew --cellar)"
+          sudo mv "$cellar" "$cellar.hidden"
+          echo "CELLAR=$cellar" >> "$GITHUB_ENV"
+      - name: Check the build the way a player gets it
+        run: python check_macos.py "build/macos/dist/SOLUNA EXP Overlay.app" release/*.dmg
+      - name: Put Homebrew back
+        if: always()
+        run: if [ -n "$CELLAR" ] && [ -d "$CELLAR.hidden" ]; then sudo mv "$CELLAR.hidden" "$CELLAR"; fi
+      - name: SHA-256 of the download
+        id: sum
+        shell: bash
+        run: |
+          cd release
+          kind=$([ "$(uname -m)" = arm64 ] && echo AppleSilicon || echo Intel)
+          shasum -a 256 *.dmg | tee "SHA256SUMS-macOS-$kind.txt"
+          echo "kind=$kind" >> "$GITHUB_OUTPUT"
+          { echo "### The Mac download ($kind)"; echo; echo '```'; cat "SHA256SUMS-macOS-$kind.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the download and its checksum on this run's page
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: mac-download-${{ steps.sum.outputs.kind }}
+          path: |
+            release/*.dmg
+            release/SHA256SUMS-macOS-*.txt
+      - name: Keep the check report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: mac-check-${{ matrix.runner }}
+          path: |
+            build/macos/check-*.md
+            build/macos/screen-*.png
+          if-no-files-found: warn
+
   release:
-    needs: build
+    needs: [build, macos]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
     permissions:
@@ -79,16 +147,22 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
-          name: windows-download
           path: release
-      - name: Check the zip against its checksum
-        run: cd release && sha256sum --check SHA256SUMS.txt
+          pattern: "*-download*"
+          merge-multiple: true
+      - name: Check each download against its checksum
+        run: |
+          cd release
+          ls -l
+          for sums in SHA256SUMS.txt SHA256SUMS-macOS-AppleSilicon.txt SHA256SUMS-macOS-Intel.txt; do
+            sha256sum --check "$sums"
+          done
       - name: Make the draft release
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
           VERSION: ${{ needs.build.outputs.version }}
         run: |
-          gh release create "$TAG" release/*.zip release/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --draft \
+          gh release create "$TAG" release/*.zip release/*.dmg release/SHA256SUMS*.txt --repo "$GITHUB_REPOSITORY" --draft \
             --title "SOLUNA EXP Overlay v$VERSION" \
-            --notes "The SOLUNA guild's EXP overlay for Windows. Download the zip, extract all of it, and run SOLUNA EXP Overlay.exe. How to link it to the guild is in the README."
+            --notes "The SOLUNA guild's EXP overlay. Windows: download the zip, extract all of it, and run SOLUNA EXP Overlay.exe. Mac (macOS 14 or newer): download the AppleSilicon .dmg for an M-series Mac or the Intel one, and follow On a Mac in the README. How to link it to the guild is in the README too."

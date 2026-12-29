@@ -6,8 +6,8 @@ This is a changed copy of [Maple Classic Exp Overlay](https://github.com/beangur
 
 - **Nothing is sent to mcwo.app**, as the original's author asks of changed copies. `NO_UPSTREAM = True` in `maple_exp.py` makes `post_runs`, `post_health` and `post_report` refuse, hides the two sharing switches and skips the questions about them. `tests/test_soluna.py` checks this.
 - **Guild reporting** is in `soluna.py`: a small thread that posts the run's numbers to the SOLUNA bot (`POST /api/report`, `Authorization: Bearer <code>`) once a minute, only when a code from `/overlay link` is saved. Settings > Link to SOLUNA checks a code with `GET /api/me`. The bot is a separate project.
-- **Its own name, version, data folder and update check**: `SOLUNA EXP Overlay`, versions from 0.1.0, `%APPDATA%\SolunaEXP`, and `GITHUB_REPO` points at this repository.
-- **Windows only.** The Mac build files and the original's website code are not in this copy.
+- **Its own name, version, data folder and update check**: `SOLUNA EXP Overlay`, versions from 0.1.0, `%APPDATA%\SolunaEXP` (on a Mac `~/Library/Application Support/SolunaEXP`), and `GITHUB_REPO` points at this repository.
+- **The original's website code is not in this copy.** The Mac build (`build_macos.py`, `check_macos.py`, `requirements-build-mac.txt`) is the original's, renamed; its bundle id is `guild.soluna.exp-overlay` and must never change, because macOS remembers the Screen Recording permission by it.
 
 ## Run from source
 
@@ -41,7 +41,18 @@ py -3 -m pip install --require-hashes -r requirements-build.txt
 py -3 build.py
 ```
 
-This puts `SOLUNA-EXP-Overlay-v<version>.zip` in `release/`. On GitHub, the **Build** workflow does the same on a Windows machine (Actions tab, **Build**, **Run workflow**); pushing a tag like `v0.1.0` that matches `VERSION` in `maple_exp.py` also makes a draft release with the zip.
+This puts `SOLUNA-EXP-Overlay-v<version>.zip` in `release/`.
+
+On a Mac (Python 3.12 with tkinter, Xcode's command line tools, and CMake):
+
+```
+python3.12 -m venv .venv && .venv/bin/pip install --require-hashes -r requirements-build-mac.txt
+.venv/bin/python build_macos.py tesseract /tmp/tess          # Tesseract from pinned sources, once
+TESSERACT_PREFIX=/tmp/tess .venv/bin/python build_macos.py   # the .app and the .dmg, for this Mac's processor
+.venv/bin/python check_macos.py "build/macos/dist/SOLUNA EXP Overlay.app" release/*.dmg
+```
+
+On GitHub, the **Build** workflow does all three (Windows, Apple Silicon, Intel) on its own machines (Actions tab, **Build**, **Run workflow**); pushing a tag like `v0.2.0` that matches `VERSION` in `maple_exp.py` also makes a draft release with the zip and both `.dmg` files. The Mac app is signed ad hoc, not by an Apple developer account, so macOS asks the player to allow it the first time.
 
 ## Taking changes from the original
 

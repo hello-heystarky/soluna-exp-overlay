@@ -2,7 +2,7 @@
 
 **The SOLUNA guild's EXP tracker for MapleStory Classic World.** A small window sits next to the game and shows how fast you're leveling and making mesos. Link it to the guild's Discord bot and your map's board shows your EXP/hr live, and the bot answers your check-ins for you while you train.
 
-**[Download it here](../../releases/latest)** (Windows 10 or 11)
+**[Download it here](../../releases/latest)** (Windows 10 or 11, or a Mac with macOS 14 or newer)
 
 It is a changed copy of **[Maple Classic Exp Overlay](https://github.com/beanguri/Maple-Classic-Exp-Overlay) by beanguri**, who wrote all the screen reading. Thank you. If you're not in SOLUNA, use the original.
 
@@ -29,6 +29,17 @@ It reads your game screen, like a screenshot would. It never reads or changes th
 **"Windows protected your PC"?** Click **More info**, then **Run anyway**. Windows shows this for any new program that isn't signed by a company.
 
 **Keep the whole folder together:** the program needs the files next to it.
+
+### On a Mac
+
+It works with the game's own Mac version, and with the Windows one through CrossOver, Whisky, Parallels or a game stream. **Treat it as a test version:** it starts and passes its checks on a Mac, but nobody in the guild has tried it with the game yet. The original's Mac version is confirmed with Nexon's Mac launcher on Apple Silicon; Intel isn't confirmed. Tell an officer how it goes.
+
+1. On the [download page](../../releases/latest), pick the file for your Mac (macOS 14 or newer). Apple menu > About This Mac: **Apple M1/M2/M3/M4** = `...-macOS-AppleSilicon.dmg`, **Intel** = `...-macOS-Intel.dmg`.
+2. Open it and drag **SOLUNA EXP Overlay** onto Applications.
+3. Open it once. macOS refuses it, because it isn't signed with an Apple developer account. Then go to **System Settings > Privacy & Security**, scroll down to "SOLUNA EXP Overlay was blocked", click **Open Anyway**, and confirm. If that button doesn't show up, run this in Terminal once, then open the app again: `xattr -dr com.apple.quarantine "/Applications/SOLUNA EXP Overlay.app"`
+4. Allow it in **System Settings > Privacy & Security > Screen Recording** (it reads the game from the screen), then start it again. If macOS asks whether to let the app bypass the system's private window picker, click **Allow** and start it again. macOS may ask again after an update.
+
+The game window is found by "MapleStory" in its title; if it isn't found, use **Select area**. Hotkeys aren't available on a Mac yet.
 
 ## Link it to the guild (optional)
 

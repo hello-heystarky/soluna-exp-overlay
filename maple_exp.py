@@ -80,7 +80,7 @@ PLATFORM = create_platform()
 PLATFORM.setup_process()
 cv2.setNumThreads(1)
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 TEST_BUILD_MARK = "-mactest"         # a Mac test build calls itself e.g. 0.9.16-mactest.1 and sends nothing
 WINDOW_TITLE = "SOLUNA EXP Overlay"    # the version is shown in Settings
 OLD_TITLES = ()
@@ -148,7 +148,14 @@ SHAPE_BLURBS = {"square": "The narrow card: the big number, the level bar and St
                 "wide": "Longer sideways: the level bar on top and four numbers in a row.",
                 "bar": "One thin strip with the main numbers and a slim level bar."}
 # What's new, shown once after updating to a version (plain words, newest changes only). A version with no entry shows nothing.
-WHATS_NEW = {"0.1.0": (
+WHATS_NEW = {"0.2.0": (
+    ("Now on Mac too", "The same overlay, for macOS 14 and newer", (
+        ("head", "For guildmates on a Mac"),
+        "The download page now has a file for Apple Silicon Macs and one for Intel Macs. "
+        "It works with the game's own Mac version, or the Windows one through CrossOver, Whisky, Parallels or a game stream.",
+        ("head", "On Windows"),
+        "Nothing changes.")),),
+    "0.1.0": (
     ("Welcome to the SOLUNA EXP Overlay", "The guild's own copy of Maple Classic Exp Overlay", (
         ("head", "Link it to the guild"),
         "Run /overlay link in the SOLUNA Discord, then paste the code in Settings, under Link to SOLUNA. "
