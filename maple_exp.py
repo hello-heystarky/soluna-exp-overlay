@@ -1,5 +1,9 @@
 """
-Maple Classic Exp Overlay: EXP/hr, mesos/hr and time to level for MapleStory Classic World.
+SOLUNA EXP Overlay: EXP/hr, mesos/hr and time to level for MapleStory Classic World, for the SOLUNA guild.
+
+A changed copy of Maple Classic Exp Overlay by beanguri (MIT, github.com/beanguri/Maple-Classic-Exp-Overlay).
+It never sends anything to that project's website. If you link a code from the guild's Discord, it reports
+your training numbers to the SOLUNA guild bot (soluna.py); otherwise it sends nothing.
 
 Finds the MapleStory window, locates the "EXP. 12,345 [12.34%]" text in its status bar at
 any window size, reads the digits by matching them against examples of the game's font
@@ -10,9 +14,8 @@ and your party size from the party list, and keeps a log of EXP/hr and mesos/hr 
 map, level and party size.
 
 It only looks at the screen: it never reads or changes the game's files or memory and
-never sends input to the game. Your settings and log are kept in the MapleEXP folder
-inside %APPDATA% on Windows, ~/Library/Application Support on macOS (named after its old
-name, Maple EXP/hr, so updating keeps them). It runs on Windows and macOS: what differs
+never sends input to the game. Your settings and log are kept in the SolunaEXP folder
+inside %APPDATA% on Windows, ~/Library/Application Support on macOS. It runs on Windows and macOS: what differs
 between them is in platforms/.
 """
 import contextlib
@@ -62,6 +65,7 @@ import potion_bar
 import potions
 import report
 import shadow
+import soluna
 import ui_layout
 from platforms import create_platform, hotkey_text, parse_hotkey
 from report import Health, Recent
@@ -76,17 +80,17 @@ PLATFORM = create_platform()
 PLATFORM.setup_process()
 cv2.setNumThreads(1)
 
-VERSION = "0.9.16-beta"
+VERSION = "0.1.0"
 TEST_BUILD_MARK = "-mactest"         # a Mac test build calls itself e.g. 0.9.16-mactest.1 and sends nothing
-WINDOW_TITLE = "Maple Classic Exp Overlay"    # the version is shown in Settings
-OLD_TITLES = ("Maple EXP/hr",)               # what versions before 0.9.3 were called
+WINDOW_TITLE = "SOLUNA EXP Overlay"    # the version is shown in Settings
+OLD_TITLES = ()
 
 # Files that come with the program (inside the .exe when packaged), the folder it runs from,
 # and the folder for your settings, log and learned digits (MAPLE_EXP_DATA can override it).
 APP_DIR = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
 ASSETS = APP_DIR / "assets"
 HOME_DIR = Path(sys.executable).parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
-DATA_DIR = Path(os.environ.get("MAPLE_EXP_DATA") or PLATFORM.data_root() / "MapleEXP")
+DATA_DIR = Path(os.environ.get("MAPLE_EXP_DATA") or PLATFORM.data_root() / "SolunaEXP")
 
 CONFIG_PATH = DATA_DIR / "config.json"
 ERROR_LOG_PATH = DATA_DIR / "errors.log"
@@ -144,91 +148,16 @@ SHAPE_BLURBS = {"square": "The narrow card: the big number, the level bar and St
                 "wide": "Longer sideways: the level bar on top and four numbers in a row.",
                 "bar": "One thin strip with the main numbers and a slim level bar."}
 # What's new, shown once after updating to a version (plain words, newest changes only). A version with no entry shows nothing.
-WHATS_NEW = {"0.9.16-beta": (
-    (None, None, (
-        ("head", "No Reset"),
-        "A new switch under the numbers (and in Settings) for farming that moves between maps: changing maps no "
-        "longer starts new numbers. Runs made with it on stay on your PC (they're not sent to the best-maps site).",
-        ("head", "Default Ratio (Filter Applied)"),
-        "Playing with this game setting on? The EXP number, party size, map name, mesos and potion counts are now "
-        "read with it on too. The overlay notices it by itself after a few seconds. Checked on recordings of real play: tell me "
-        "if a number looks off.",
-        ("head", "A Mac download, as a test"),
-        "There's now a Mac download (Apple Silicon and Intel). I don't have a Mac, so I haven't tested it myself: "
-        "if you try it, tell me if it works.")),),
-    "0.9.15-beta": (
-    (None, None, (
-        ("head", "EXP and party size, read the new way"),
-        "The EXP number and your party size are now read with the game's own font and the exact shape of the party "
-        "list's HP bars. The older readers stay on as a backup. Checked on recordings of real play: tell me if a number looks off.",
-        "If the party list can't be seen for a moment, your party size is kept (the status line says so).",
-        ("head", "Clearer messages"),
-        "If the bottom of the game window is off your screen, the overlay says so instead of \"can't find the EXP bar\".",
-        "Send to the developer now shows a report number after sending: give it on GitHub or Reddit if you'd like a reply.")),),
-    "0.9.14-beta": (
-    (None, None, (
-        ("head", "Potions on every bar"),
-        "Potion counts now work on the controller bar (Standard or Cross-Style) as well as the keyboard bar, with the "
-        "game's UI Size on Default or Ideal. You can switch while it runs: the overlay notices by itself.",
-        "If the potion cost can't be worked out, it says why (\"Potion bar not seen\" or \"No price for: ...\") instead of showing 0.",
-        ("head", "Your level, read better"),
-        "The orange LV badge is now read with the game's own font, for bars that show only a %.",
-        ("head", "Steadier"),
-        "Your log is never saved over while antivirus or OneDrive holds the file for a moment.",
-        "Settings fits on smaller screens and scrolls. A Size too big for your screen uses the biggest that fits.",
-        "A bug report's picture of the whole game is deleted after 5 minutes.",
-        ("head", "Health reports (if you said yes)"),
-        "They also count which game UI size and potion bar layout you use, and how often the new mesos and party "
-        "readers agree. Still numbers only.")),),
-    "0.9.13-beta": (
-    (None, None, (
-        ("head", "Fewer reading problems"),
-        "Reading keeps going when the map name or class can't be read, and a stuck text reader no longer freezes the display.",
-        "High levels (a bar with only a %): leveling up, run counts, a covered level badge and Reset work properly now.",
-        ("head", "Health reports (your choice)"),
-        "Once a day the overlay can send numbers about how well it reads your screen: never pictures, names, chat or your log. "
-        "It asks you first, and you can turn it off in Settings.",
-        ("head", "Send a report without GitHub"),
-        "Report a bug, then Send to the developer. You see exactly what is sent before it goes.",
-        ("head", "A new reader, tested quietly"),
-        "A new way to read the EXP bar runs in the background and only notes whether it agrees. It changes nothing you see.")),),
-    "0.9.12-beta": (
-    (None, None, (
-        ("head", "Hotfix for high levels"),
-        "Past about Lv 57 (levels that need a million EXP or more), the game shows only a percentage on the EXP bar, with no EXP number. The overlay couldn't find the bar then. It does now.",
-        "Your level is read from the orange LV badge, and EXP is worked out from it and the percentage. So EXP/hr there is an estimate, and it shows a \u2248 in front.",
-        "If the badge can't be read, it uses your level from before, or you can type it: Settings, Level fallback.",
-        "Estimates stay on your PC. They are never shared with the best-maps website.")),),
-    "0.9.11-beta": (
-    # (title, subtitle, items) pages; an item is a line, ("head", text), ("dot", text) or ("pic", file in assets/)
-    (None, None, (
-        ("head", "Net mesos/hr: what you really make"),
-        "The overlay now counts the potions and food you drink while you farm, prices them, and takes that off your "
-        "mesos/hr. That's your net mesos/hr.",
-        "It only counts potions on your quick-slot bar (bottom right of the game). See how on the next page.",
-        ("head", "Mesos/hr you can trust"),
-        "Mesos you spend or move at an NPC shop, storage or a trade are left out. Only mesos you pick up count.",
-        "The inventory doesn't have to stay open: open it when you start, and now and then.",
-        ("head", "The best-maps website"),
-        "Only clean 15-minute runs are shared: no shop, storage or trade during the run. Open the inventory when a "
-        "run starts and right after it ends, so its mesos count too.")),
-    ("How potion cost works", "What it counts, and how.", (
-        ("pic", "whatsnew_potion_bar.png"),
-        "Put the potions you use on the quick-slot bar, bottom right, so their counts show. The overlay reads that "
-        "number every 3 seconds: when it goes down, that's a use. Buying or looting more is never a use.",
-        "It counts only while tracking is on and EXP is coming in. Paused or in town, nothing counts.",
-        ("pic", "whatsnew_net.png"),
-        "Prices are the NPC shop prices. Potions no NPC sells (Mana Elixir, Power Elixir, Sap of Ancient Tree...) count "
-        "as free until you type what you pay: Settings, Potions, Prices.",
-        "You see it in the Net / hr tile, in Details, in your log, and as \"net\" in the compact shapes. Potion data "
-        "stays on your PC: it is never sent anywhere.")))
-    ,
-    "0.9.10-beta": (
-    "Compact mode now comes in three shapes: Square, Wide and Bar. Pick one in Settings, under Compact shape.",
-    "Map names are matched to the game's own list, so one map is one line in your log.",
-    "If the minimap's name is covered, it tells you after a few seconds, keeps the log clean, and pauses if it stays hidden.",
-    "Towns are no longer logged.",
-    "The best-maps website moved to mcwo.app, with a new look and an Include new players box.")}
+WHATS_NEW = {"0.1.0": (
+    ("Welcome to the SOLUNA EXP Overlay", "The guild's own copy of Maple Classic Exp Overlay", (
+        ("head", "Link it to the guild"),
+        "Run /overlay link in the SOLUNA Discord, then paste the code in Settings, under Link to SOLUNA. "
+        "Your map's board then shows your EXP/hr live, and the bot answers your check-ins for you while you train.",
+        ("head", "What the guild sees"),
+        "Your level, class, map, party size and your EXP and mesos numbers, once a minute while you train. "
+        "Never your character's name, chat or pictures. Linking is optional: without a code nothing is sent.",
+        ("head", "It only looks"),
+        "Like the original, it only reads the screen. It never touches the game or sends it any input.")),)}
 PICTURE_WIDTHS = (430, 340, 250, 0)    # the What's new pictures' widths, biggest first (0: none), until the page fits the screen
 # Settings > Size, in %: only these, so the window can't get too small to read or use.
 UI_SCALES = (60, 70, 80, 90, 100, 110, 125, 150, 175, 200)
@@ -241,7 +170,10 @@ MAX_TRANSPARENCY = 40       # %: more and the window can fade out of sight, with
 # or point STATS_SITE at your own server. check_for_update reads GITHUB_REPO: point that at your own too.
 # The site can only check the version number, so a copy that keeps a real version number can't be told apart: don't.
 STATS_SITE = "https://mcwo.app"       # shared 15-minute runs (server/)
-GITHUB_REPO = "beanguri/Maple-Classic-Exp-Overlay"
+GITHUB_REPO = "hello-heystarky/soluna-exp-overlay"
+# This copy never sends runs, health reports or bug reports to the original project's site (its author asks
+# changed copies not to): post_runs, post_health and post_report refuse, and nothing asks to turn them on.
+NO_UPSTREAM = True
 RELEASES_PAGE = f"https://github.com/{GITHUB_REPO}/releases/latest"
 LATEST_RELEASE_API = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
 
@@ -458,7 +390,7 @@ def check_for_update(timeout=8):
     if sharing_blocked():
         raise RuntimeError("the update check is off while testing (MAPLE_EXP_DATA is set)")
     request = urllib.request.Request(LATEST_RELEASE_API, headers={
-        "User-Agent": f"MapleClassicExpOverlay/{VERSION}", "Accept": "application/vnd.github+json"})
+        "User-Agent": f"SolunaExpOverlay/{VERSION}", "Accept": "application/vnd.github+json"})
     with urllib.request.urlopen(request, timeout=timeout) as response:
         data = json.loads(response.read(1_000_000).decode("utf-8"))
     tag = str(data.get("tag_name", ""))
@@ -474,15 +406,13 @@ def post_runs(install, runs, timeout=15):
     Returns the start times of the runs it's done with: the ones the site has (now or from
     before), and ones it turned down for good. Runs turned down only for today ("retry", too
     many sent today) are left to be sent again later."""
-    if sharing_blocked():
-        # MAPLE_EXP_DATA moves the data folder, which only tests do. What they have in their logs is
-        # made up, and made-up runs must never reach the real site: so not while testing.
-        raise RuntimeError("sharing is off while testing (MAPLE_EXP_DATA is set)")
+    if NO_UPSTREAM or sharing_blocked():
+        raise RuntimeError("this copy never sends runs to the original project's site")
     shared = ("date", "started", "map_read", "class", "level_start", "level_end", "party", "exp",
               "seconds", "mesos", "mesos_seconds", "version", "seal")
     body = json.dumps({"install": install, "runs": [{k: r.get(k) for k in shared} for r in runs]}).encode()
     request = urllib.request.Request(f"{STATS_SITE}/api/runs", data=body, headers={
-        "content-type": "application/json", "User-Agent": f"MapleClassicExpOverlay/{VERSION}"})
+        "content-type": "application/json", "User-Agent": f"SolunaExpOverlay/{VERSION}"})
     with urllib.request.urlopen(request, timeout=timeout) as response:
         data = json.loads(response.read(1_000_000).decode("utf-8"))
     return [r.get("started") for r in data.get("results", []) if r.get("ok") or not r.get("retry")]
@@ -511,10 +441,10 @@ def post_health(body, timeout=15):
     (too large) or 'later' (a limit, a network problem or the site is down: try again tomorrow). A refusal that
     names a key only this version sends (the site wasn't updated yet) is 'later' too, with the key as detail:
     the day waits instead of being dropped for good."""
-    if sharing_blocked():
-        raise RuntimeError("health reports are off while testing (MAPLE_EXP_DATA is set)")
+    if NO_UPSTREAM or sharing_blocked():
+        raise RuntimeError("this copy never sends health reports to the original project's site")
     request = urllib.request.Request(f"{STATS_SITE}/api/health", data=json.dumps(body).encode(), headers={
-        "content-type": "application/json", "User-Agent": f"MapleClassicExpOverlay/{VERSION}"})
+        "content-type": "application/json", "User-Agent": f"SolunaExpOverlay/{VERSION}"})
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             data = json.loads(response.read(10_000).decode("utf-8"))
@@ -547,7 +477,7 @@ HOTKEY_ACTIONS = {"start": "Start / Pause", "reset": "Reset", "skip": "Don't log
                   "no_reset": "No Reset"}
 DEFAULT_HOTKEYS = {"start": "Shift+1", "reset": "Shift+2", "skip": "Shift+3", "compact": "Shift+4", "no_reset": ""}
 NO_RESET_ON = ("No Reset is on: changing maps or going AFK won't start new numbers. "
-               "These runs stay on this PC (not sent to mcwo.app).")
+               "These runs are logged apart from the rest.")
 NO_RESET_OFF = "No Reset is off: a new map starts new numbers again."
 MAPS_JOIN = "/"           # a log line or run over several maps (No Reset): "Map A/Map B" (no real map name has one)
 
@@ -596,10 +526,10 @@ def post_report(body, timeout=15):
     """Sends one Send report (report.report_body) to the stats site. Returns 'ok' (with .n, the report's number),
     'limit' (3 a day), 'message' (the site doesn't like the typed text), 'bad' (refused for another reason, or too
     large) or 'later' (a network problem or the site is down)."""
-    if sharing_blocked():
-        raise RuntimeError("Send report is off while testing (MAPLE_EXP_DATA is set)")
+    if NO_UPSTREAM or sharing_blocked():
+        raise RuntimeError("this copy never sends bug reports to the original project's site")
     request = urllib.request.Request(f"{STATS_SITE}/api/report", data=report.encode_body(body), headers={
-        "content-type": "application/json", "User-Agent": f"MapleClassicExpOverlay/{VERSION}"})
+        "content-type": "application/json", "User-Agent": f"SolunaExpOverlay/{VERSION}"})
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             data = json.loads(response.read(10_000).decode("utf-8"))
@@ -4656,6 +4586,8 @@ class App:
         self.last_logged = None
         self.skip_log = False               # "Don't log" is on: this run isn't logged
         self._sharing, self._next_share = False, 0.0       # sending runs to the site
+        self.soluna = soluna.Reporter(VERSION, lambda: self.cfg.get("soluna_code"), sharing_blocked)
+        self.soluna.start(time.monotonic)
         self.healthlog = healthlog.HealthLog(HEALTH_PATH)   # counts for the daily health report
         self._health_sending, self._health_at, self._health_snap_at = False, None, 0.0
         self._health_monitors, self._health_errors = [], {}
@@ -5271,6 +5203,60 @@ class App:
         var.trace_add("write", lambda *_: t.set(bool(var.get())))
         return t
 
+    def _soluna_settings(self, body, text, dim, wrap):
+        """Settings > Link to SOLUNA: paste the code from /overlay link in the guild's Discord."""
+        th = self.theme
+        px = th.px
+        self._section(body, "Link to SOLUNA")
+        linked = bool(soluna.clean_code(self.cfg.get("soluna_code")))
+        state = tk.StringVar(value=self.soluna.status if linked else "Not linked. Nothing is sent to the guild.")
+        code = tk.StringVar(value="")
+        row = tk.Frame(body, bg=BG)
+        row.pack(fill="x")
+        entry = tk.Entry(row, textvariable=code, width=22, relief="flat", bg=INK, fg=FG, insertbackground=FG,
+                         font=th.font("regular", 11), show="\u2022")
+        entry.pack(side="left", ipady=px(6), fill="x", expand=True)
+
+        def done(ok, detail, value):
+            if not body.winfo_exists():
+                return
+            link.set(enabled=True)
+            if ok:
+                self.cfg["soluna_code"] = value
+                save_config(self.cfg)
+                code.set("")
+                state.set(f"Linked as {detail}." if detail else "Linked.")
+            else:
+                state.set(detail)
+
+        def do_link():
+            value = soluna.clean_code(code.get())
+            if not value:
+                return state.set("That isn't a SOLUNA code. Copy the whole code from /overlay link.")
+            link.set(enabled=False)
+            state.set("Checking...")
+
+            def work():
+                ok, detail = self.soluna.check(value)
+                self.q.put(("soluna_checked", (done, ok, detail, value)))      # (back to the window's own thread)
+            threading.Thread(target=work, daemon=True).start()
+
+        def do_unlink():
+            self.cfg.pop("soluna_code", None)
+            save_config(self.cfg)
+            code.set("")
+            state.set("Not linked. Nothing is sent to the guild.")
+        link = Button(row, th, text="Link", kind="primary", width=70, height=34, radius=10, size=12, command=do_link, bg=BG)
+        link.pack(side="left", padx=(px(8), 0))
+        Button(row, th, text="Unlink", kind="secondary", width=80, height=34, radius=10, size=12, command=do_unlink,
+               bg=BG).pack(side="left", padx=(px(6), 0))
+        tk.Label(body, textvariable=state, wraplength=wrap, justify="left", bg=BG, fg=FG,
+                 font=th.font("semibold", 11)).pack(anchor="w", pady=(px(6), 0))
+        tk.Label(body, text="Run /overlay link in the SOLUNA Discord and paste the code here. While you train, the "
+                            "overlay then tells the guild bot your level, class, map, party size and your EXP and "
+                            "mesos numbers, once a minute. Never your character's name, chat or pictures.",
+                 wraplength=wrap, justify="left", **dim).pack(anchor="w", pady=(px(4), 0))
+
     def _section(self, parent, text, first=False):
         tk.Label(parent, text=text.upper(), bg=BG, fg=DIM, font=self.theme.font("semibold", 10)).pack(
             anchor="w", pady=(0 if first else self.theme.px(20), self.theme.px(8)))
@@ -5333,8 +5319,8 @@ class App:
         tk.Label(body, text="Pausing also restarts the 5-minute log timer.", **dim).pack(anchor="w", pady=(px(5), 0))
         no_reset = self._no_reset_var = tk.BooleanVar(value=bool(self.cfg["no_reset"]))
         self._switch(body, "No Reset: keep the numbers across maps", no_reset).pack(anchor="w", pady=(px(10), 0))
-        tk.Label(body, text="For farming that moves between maps. Runs made with it on stay on this PC (they're "
-                            "not sent to the best-maps site).", wraplength=wrap, justify="left", **dim).pack(
+        tk.Label(body, text="For farming that moves between maps. The log keeps these runs apart from "
+                            "single-map ones.", wraplength=wrap, justify="left", **dim).pack(
             anchor="w", pady=(px(4), 0))
 
         self._section(body, "Window")
@@ -5417,18 +5403,17 @@ class App:
                             "from the status bar and estimates EXP from it. Typing it in is only a last resort.",
                  wraplength=wrap, justify="left", **dim).pack(anchor="w", pady=(px(4), 0))
 
-        self._section(body, "Updates and sharing")
+        self._soluna_settings(body, text, dim, wrap)
+
+        self._section(body, "Updates")
         updates = tk.BooleanVar(value=bool(self.cfg["check_updates"]))
         self._switch(body, "Check for updates when it starts", updates).pack(anchor="w")
-        sharing = tk.BooleanVar(value=bool(self.cfg.get("share_runs")))
-        self._switch(body, f"Share my {RUN_SECONDS // 60}-minute runs, anonymously", sharing).pack(anchor="w", pady=(px(6), 0))
-        tk.Label(body, text="They feed the best-maps site. Your notes and log never leave this PC.", wraplength=wrap,
-                 justify="left", **dim).pack(anchor="w", pady=(px(4), 0))
-        health_on = self._health_on = tk.BooleanVar(value=self.cfg.get("share_health") is True)
-        self._switch(body, "Send daily health reports", health_on).pack(anchor="w", pady=(px(6), 0))
-        tk.Label(body, text="A short anonymous summary of how well the overlay reads your game, so problems get "
-                            "fixed. Numbers only: no names, chat, maps or pictures.", wraplength=wrap,
-                 justify="left", **dim).pack(anchor="w", pady=(px(4), 0))
+        # (this copy shares nothing with the original project's site: with NO_UPSTREAM the two switches aren't shown)
+        sharing = tk.BooleanVar(value=bool(self.cfg.get("share_runs")) and not NO_UPSTREAM)
+        health_on = self._health_on = tk.BooleanVar(value=self.cfg.get("share_health") is True and not NO_UPSTREAM)
+        if not NO_UPSTREAM:
+            self._switch(body, f"Share my {RUN_SECONDS // 60}-minute runs, anonymously", sharing).pack(anchor="w", pady=(px(6), 0))
+            self._switch(body, "Send daily health reports", health_on).pack(anchor="w", pady=(px(6), 0))
 
         def apply(*_):
             try:
@@ -5443,10 +5428,10 @@ class App:
             self.cfg["potions_on"] = bool(potions_on.get())
             if bool(no_reset.get()) != self.cfg["no_reset"]:
                 self.set_no_reset(no_reset.get())
-            if bool(sharing.get()) != bool(self.cfg.get("share_runs")):
+            if not NO_UPSTREAM and bool(sharing.get()) != bool(self.cfg.get("share_runs")):
                 self.cfg["share_runs"] = bool(sharing.get())
                 self.share_runs()
-            if bool(health_on.get()) != (self.cfg.get("share_health") is True):
+            if not NO_UPSTREAM and bool(health_on.get()) != (self.cfg.get("share_health") is True):
                 self.cfg["share_health"] = bool(health_on.get())
             self._apply_window_settings()
             w.attributes("-topmost", self.cfg["topmost"])
@@ -5476,7 +5461,7 @@ class App:
                command=self.show_whats_new, bg=BG).pack(side="left")
         tk.Label(body, text=f"Your log, notes and settings are saved in {DATA_DIR}", wraplength=wrap, justify="left",
                  bg=BG, fg=FAINT, font=th.font("regular", 10)).pack(anchor="w", pady=(px(8), 0))
-        tk.Label(body, text=f"{WINDOW_TITLE} v{VERSION}. This is a beta: it's still being improved.", bg=BG, fg=FAINT,
+        tk.Label(body, text=f"{WINDOW_TITLE} v{VERSION}. Based on Maple Classic Exp Overlay by beanguri (MIT).", bg=BG, fg=FAINT,
                  font=th.font("regular", 10)).pack(anchor="w", pady=(px(2), 0))
         w.update_idletasks()
         self._fit_settings()
@@ -5855,6 +5840,8 @@ class App:
         show(0)
 
     def _ask_to_share(self):
+        if NO_UPSTREAM:                     # nothing to ask: this copy shares nothing with the original site
+            return
         if "share_runs" not in self.cfg:
             self._ask_run_sharing()
         self._ask_health()
@@ -5889,7 +5876,7 @@ class App:
     def share_runs(self):
         """Sends finished runs to the stats site in the background (if agreed to)."""
         self._next_share = time.monotonic() + 1800
-        if not self.cfg.get("share_runs") or self._sharing:
+        if NO_UPSTREAM or not self.cfg.get("share_runs") or self._sharing:
             return
         runs = self.autolog.unshared_runs()
         if not runs:
@@ -5950,7 +5937,7 @@ class App:
         self.healthlog.errors({k: n - self._health_errors.get(k, 0) for k, n in seen.items()})
         self._health_errors = seen
         self.healthlog.save(force=False)
-        if self.cfg.get("share_health") is not True or self._health_sending or sharing_blocked():
+        if NO_UPSTREAM or self.cfg.get("share_health") is not True or self._health_sending or sharing_blocked():
             return
         if healthlog.ensure_id(self.cfg):
             save_config(self.cfg)
@@ -6072,6 +6059,8 @@ class App:
                     self._health_done(*payload)
                 elif kind == "report_sent":
                     self._report_done(*payload)
+                elif kind == "soluna_checked":
+                    payload[0](*payload[1:])               # (Settings > Link to SOLUNA: the bot answered about a code)
                 else:
                     self._handle(payload)
         except queue.Empty:
@@ -6477,6 +6466,25 @@ class App:
         if now >= self._next_share:                   # retry runs that couldn't be sent
             self.share_runs()
         self._health_tick()
+        self._soluna_tick()
+
+    def _soluna_tick(self):
+        """Hands the latest numbers to the SOLUNA reporter (soluna.py), which sends them once a minute if linked."""
+        try:
+            t = self.tracker
+            el = t.elapsed()
+            rate = t.rolling_rate()
+            if rate is None:
+                rate = t.rate()
+            counting = self.meso.start is not None
+            self.soluna.update({
+                "running": bool(t.running), "exp": max(0, int(t.gained)), "seconds": el,
+                "mesos": max(0, int(self.meso.gained)) if counting else None,
+                "mesos_per_hour": self.meso.per_hour(el) if counting else None,
+                "exp_per_hour": rate or 0, "level": self.level, "job": self.job,
+                "map": self.map_name, "party": self.party if self.party_read else None})
+        except Exception as e:
+            log_error("handing the numbers to the SOLUNA reporter", e)
 
     # ---- buttons
     def _hotkey(self, action):
@@ -6618,7 +6626,7 @@ class App:
         scale = min(4.0, max(1.0, 120 / img.height), 900 / img.width)
         img = img.resize((int(img.width * scale), int(img.height * scale)), Image.LANCZOS)
         draw = ImageDraw.Draw(img)
-        colors = {"exp": "#ffcc33", "pct": "#33ccff", "mesos": "#66dd66"}
+        colors = {"exp": "#b3a1ff", "pct": "#33ccff", "mesos": "#66dd66"}
         for x0, y0, x1, y1, kind in boxes:
             draw.rectangle([x0 * scale, y0 * scale, x1 * scale, y1 * scale],
                            outline=colors[kind], width=2)
@@ -6671,8 +6679,10 @@ class App:
 
     # ---- bug reports
     def report_bug(self, parent=None):
-        """Asks how to report: straight to the developer (no account) or on GitHub."""
+        """Asks how to report: straight to the developer (no account) or on GitHub. This copy only has GitHub."""
         parent = parent or self.root
+        if NO_UPSTREAM:
+            return self._report_on_github(parent)
         th = self.theme
         w = self._small_window("Report a bug", None)
         tk.Label(w, text="Report a bug", bg=BG, fg=ACCENT, font=th.font("extra", 20)).pack(anchor="w")
@@ -6822,6 +6832,8 @@ class App:
             return say(problem)
         if reports_sent_today(self.cfg) >= MAX_REPORTS_PER_DAY:
             return say("You've sent 3 reports today. Please try again tomorrow, or use Report on GitHub.")
+        if NO_UPSTREAM:
+            return say("This copy can't send reports. Please use Report on GitHub.")
         if sharing_blocked():
             return say("Sending is off while testing.")
         if healthlog.ensure_id(self.cfg):

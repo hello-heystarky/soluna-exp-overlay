@@ -1,29 +1,29 @@
-"""The overlay's colours (the same family as the website), and the table, scrollbar and slider styles.
+"""The overlay's colours (SOLUNA's), and the table, scrollbar and slider styles.
 The smooth widgets are in ui_main.py, drawn by ui_gfx.py."""
 from tkinter import ttk
 
-# ---- colours: one dark family, one gold. (The website uses the same.)
-BG = "#0b0c10"            # the window
-SURFACE = "#14161c"       # cards
-RAISED = "#232732"        # buttons, inputs
-RAISED_HI = "#2c313e"     # ...hovered
-RAISED_LO = "#1b1e26"     # ...pressed
-LINE = "#242833"          # hairlines
+# ---- colours: SOLUNA night indigo, one moonlight violet.
+BG = "#0b0b14"            # the window
+SURFACE = "#14141f"       # cards
+RAISED = "#242537"        # buttons, inputs
+RAISED_HI = "#2e2f45"     # ...hovered
+RAISED_LO = "#1b1c2a"     # ...pressed
+LINE = "#26273a"          # hairlines
 FG = "#f1efe9"            # main text (slightly warm, easier on the eyes than pure white)
-DIM = "#9ba1ad"           # labels
-FAINT = "#6c7280"         # hints
-ACCENT = "#ffcc33"        # the one gold
-ACCENT_HI = "#ffd966"
-ACCENT_LO = "#e5b52b"
-ACCENT_SOFT = "#d9b04a"   # a quieter gold, for text next to the big number
-ON_ACCENT = "#1a1608"     # text on gold
+DIM = "#a0a3b8"           # labels
+FAINT = "#70738a"         # hints
+ACCENT = "#b3a1ff"        # the one violet
+ACCENT_HI = "#c9bcff"
+ACCENT_LO = "#9a86ea"
+ACCENT_SOFT = "#9f93d6"   # a quieter violet, for text next to the big number
+ON_ACCENT = "#120d24"     # text on violet
 GOOD = "#5fd38a"
 WARN = "#ffb27a"
 BAD = "#ff7a5c"
-SELECT = "#272c3a"        # a selected row
+SELECT = "#2a2b40"        # a selected row
 
 # the table
-LIST_BG, LIST_BG2, LIST_PART = "#101218", "#13151c", "#0d0f14"
+LIST_BG, LIST_BG2, LIST_PART = "#10101a", "#13131e", "#0d0d16"
 
 
 def setup_ttk(root):

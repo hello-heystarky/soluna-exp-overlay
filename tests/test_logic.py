@@ -13,6 +13,10 @@ from pathlib import Path
 os.environ["MAPLE_EXP_DATA"] = tempfile.mkdtemp()           # never touch your real data
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import maple_exp as m  # noqa: E402
+
+# SOLUNA copy: sending to the original project's site is switched off for good (NO_UPSTREAM). The checks
+# below still exercise that inherited code against made-up answers, so it is turned on for this file only.
+m.NO_UPSTREAM = False
 assert Path(os.environ["MAPLE_EXP_DATA"]) == m.DATA_DIR, "tests must run on their own temp data folder, never on real data"
 
 failures = 0

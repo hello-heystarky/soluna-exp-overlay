@@ -13,6 +13,9 @@ DATA = Path(tempfile.mkdtemp())
 os.environ["MAPLE_EXP_DATA"] = str(DATA)                    # never touch your real data
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import maple_exp as m  # noqa: E402
+# SOLUNA copy: sending to the original project's site is switched off for good (NO_UPSTREAM). The inherited
+# sharing code is still checked here against made-up answers, so it is turned on for this file only.
+m.NO_UPSTREAM = False
 assert Path(os.environ["MAPLE_EXP_DATA"]) == m.DATA_DIR, "tests must run on their own temp data folder, never on real data"
 from screens import keep_windows_there, second_screen, stray_windows  # noqa: E402
 SCREEN = second_screen()                    # every window these tests open goes on the second screen, not the main one
@@ -399,7 +402,30 @@ for top in opened:
 
 # the two pages: Next shows the potion page (with its pictures), and the window fits the screen
 before = set(app.root.winfo_children())
-app._whats_new(m.WHATS_NEW["0.9.11-beta"], None)
+# (the original project's two-page note with pictures: this copy's own notes are one page)
+TWO_PAGES = ((None,
+  None,
+  (('head', 'Net mesos/hr: what you really make'),
+   "The overlay now counts the potions and food you drink while you farm, prices them, and takes that off your mesos/hr. That's your net mesos/hr.",
+   'It only counts potions on your quick-slot bar (bottom right of the game). See how on the next page.',
+   ('head', 'Mesos/hr you can trust'),
+   'Mesos you spend or move at an NPC shop, storage or a trade are left out. Only mesos you pick up count.',
+   "The inventory doesn't have to stay open: open it when you start, and now and then.",
+   ('head', 'The best-maps website'),
+   'Only clean 15-minute runs are shared: no shop, storage or trade during the run. Open the inventory when a run starts and right after it ends, so '
+   'its mesos count too.')),
+ ('How potion cost works',
+  'What it counts, and how.',
+  (('pic', 'whatsnew_potion_bar.png'),
+   'Put the potions you use on the quick-slot bar, bottom right, so their counts show. The overlay reads that number every 3 seconds: when it goes '
+   "down, that's a use. Buying or looting more is never a use.",
+   'It counts only while tracking is on and EXP is coming in. Paused or in town, nothing counts.',
+   ('pic', 'whatsnew_net.png'),
+   'Prices are the NPC shop prices. Potions no NPC sells (Mana Elixir, Power Elixir, Sap of Ancient Tree...) count as free until you type what you '
+   'pay: Settings, Potions, Prices.',
+   'You see it in the Net / hr tile, in Details, in your log, and as "net" in the compact shapes. Potion data stays on your PC: it is never sent '
+   'anywhere.')))
+app._whats_new(TWO_PAGES, None)
 root.update()
 win = [c for c in app.root.winfo_children() if c not in before and c.winfo_class() == "Toplevel"][0]
 
@@ -444,7 +470,7 @@ def first_run(fresh, seen):
 
 
 check("a new install picks a compact shape, then gets the sharing question", first_run(True, "") == (["picker", "share"], m.VERSION))
-check("someone updating sees what's new once, then the sharing question", first_run(False, "0.9.9-beta") == (["notes", "share"], m.VERSION))
+check("someone updating sees what's new once, then the sharing question", first_run(False, "0.0.9") == (["notes", "share"], m.VERSION))
 check("an existing config from before this feature counts as an update", first_run(False, "") == (["notes", "share"], m.VERSION))
 check("the same version shows neither again", first_run(False, m.VERSION) == (["share"], m.VERSION))
 check("going back to an older version shows nothing and keeps what was seen", first_run(False, "0.9.99") == (["share"], "0.9.99"))

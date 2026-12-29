@@ -1,7 +1,7 @@
-"""Builds the Windows download: release/Maple-Classic-Exp-Overlay-v<version>.zip
+"""Builds the Windows download: release/SOLUNA-EXP-Overlay-v<version>.zip
 
 It packs the program, Python and everything it needs into one folder with
-"Maple Classic Exp Overlay.exe",
+"SOLUNA EXP Overlay.exe",
 adds Tesseract OCR (for reading map names), and zips it up for a GitHub release.
 
 Needs Python with the packages from requirements.txt plus PyInstaller, and Tesseract
@@ -10,7 +10,7 @@ installed (https://github.com/UB-Mannheim/tesseract/wiki):
     py -3 build.py
 Set TESSERACT_DIR if Tesseract isn't in C:\\Program Files\\Tesseract-OCR.
 
-It also puts a copy to use right away in the project folder: "Maple Classic Exp Overlay.exe"
+It also puts a copy to use right away in the project folder: "SOLUNA EXP Overlay.exe"
 and the _internal folder it needs (Tesseract goes inside it). Only changed files are copied.
 
     py -3 build.py zip <folder>
@@ -30,7 +30,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-NAME = "Maple Classic Exp Overlay"                 # the folder and the .exe
+NAME = "SOLUNA EXP Overlay"                 # the folder and the .exe
 ZIP_NAME = NAME.replace(" ", "-")                  # GitHub turns spaces in downloads into dots
 VERSION = re.search(r'^VERSION = "([^"]+)"', (ROOT / "maple_exp.py").read_text(encoding="utf-8"), re.M)[1]
 TESSERACT = Path(os.environ.get("TESSERACT_DIR", r"C:\Program Files\Tesseract-OCR"))
@@ -41,7 +41,7 @@ BUILD, RELEASE = ROOT / "build", ROOT / "release"
 # AVIF support (only PNGs are made). Both are only loaded when they're used.
 UNUSED = ["_internal/cv2/opencv_videoio_ffmpeg*.dll", "_internal/PIL/_avif*.pyd"]
 
-READ_ME_FIRST = f"""{NAME} v{VERSION}  (beta)
+READ_ME_FIRST = f"""{NAME} v{VERSION}  
 
 1. Double-click "{NAME}.exe" to start it.
    If Windows says "Windows protected your PC", click "More info", then "Run anyway".
@@ -88,7 +88,7 @@ def main():
 
 
 def make_zip(app):
-    """release/<name>-v<version>.zip, with everything in a "Maple Classic Exp Overlay" folder."""
+    """release/<name>-v<version>.zip, with everything in a "SOLUNA EXP Overlay" folder."""
     RELEASE.mkdir(exist_ok=True)
     zip_path = RELEASE / f"{ZIP_NAME}-v{VERSION}.zip"
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:

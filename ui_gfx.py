@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageTk
 SS = 3                                                    # drawn this many times larger, then shrunk
 
 # the palette of the new look
-INK = "#0b0c10"                  # the window
+INK = "#0b0b14"                  # the window
 PANEL_TOP, PANEL_BOTTOM = "#1a1d26", "#13151b"            # panels are a touch lighter at the top
 GOLD_TOP, GOLD_BOTTOM = "#ffe58f", "#ffb71f"
 GOLD_GLOW = "#ffb71f"

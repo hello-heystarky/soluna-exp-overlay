@@ -151,7 +151,7 @@ class MacPlatform(Platform):
         return str(folder)
 
     def claim_single_instance(self, key, title, old_titles=()):
-        self._lock = open(Path(tempfile.gettempdir()) / f"MapleEXP-{key}.lock", "w")   # macOS unlocks it at exit
+        self._lock = open(Path(tempfile.gettempdir()) / f"SolunaEXP-{key}.lock", "w")   # macOS unlocks it at exit
         try:
             fcntl.flock(self._lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             return True

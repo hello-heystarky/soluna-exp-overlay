@@ -16,4 +16,4 @@ def create_platform(name=sys.platform):
     if name == "darwin":
         from .macos import MacPlatform
         return MacPlatform()
-    raise RuntimeError(f"Maple Classic Exp Overlay runs on Windows and macOS, not {name}.")
+    raise RuntimeError(f"SOLUNA EXP Overlay runs on Windows and macOS, not {name}.")

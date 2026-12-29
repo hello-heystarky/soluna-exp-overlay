@@ -83,7 +83,7 @@ LOOKS = {
                 "fg": "#1b1403", "fg_hover": "#1b1403", "border": 0.28},
     "secondary": {"normal": ("#272c38", "#1f232d"), "hover": ("#303644", "#262b36"), "press": ("#1c2029", "#181b23"),
                   "fg": TEXT, "fg_hover": TEXT, "border": 0.12},
-    "ghost": {"normal": None, "hover": ("#212530", "#1a1d26"), "press": ("#171a21", "#14161c"),
+    "ghost": {"normal": None, "hover": ("#232438", "#1b1c2a"), "press": ("#181926", "#14141f"),
               "fg": TEXT_DIM, "fg_hover": TEXT, "border": 0.0},
 }
 

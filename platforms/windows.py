@@ -198,7 +198,7 @@ class WindowsPlatform(Platform):
             return None
 
     def claim_single_instance(self, key, title, old_titles=()):
-        self._mutex = _CreateMutex(None, False, "Local\\MapleEXP-" + key)    # kept while it runs
+        self._mutex = _CreateMutex(None, False, "Local\\SolunaEXP-" + key)    # kept while it runs
         if ctypes.get_last_error() != 183:                                   # ERROR_ALREADY_EXISTS
             return True
         found = _windows_titled(title, *old_titles)             # any version's main window

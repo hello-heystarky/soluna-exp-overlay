@@ -14,6 +14,10 @@ os.environ["MAPLE_EXP_DATA"] = tempfile.mkdtemp()           # never touch your r
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import healthlog  # noqa: E402
 import maple_exp as m  # noqa: E402
+
+# SOLUNA copy: sending to the original project's site is switched off for good (NO_UPSTREAM). The checks
+# below still exercise that inherited code against made-up answers, so it is turned on for this file only.
+m.NO_UPSTREAM = False
 assert Path(os.environ["MAPLE_EXP_DATA"]) == m.DATA_DIR, "tests must run on their own temp data folder, never on real data"
 
 failures = 0
@@ -323,7 +327,7 @@ check("the install ID is only in the run upload, never in a health report or Sen
 check("the health ID is never in a run upload", HEALTH not in runs_body and HEALTH in report_body_sent)
 src = Path(m.__file__).read_text(encoding="utf-8")
 check("every request built in maple_exp.py (4 of them) says only the program name and version",
-      src.count("urllib.request.Request(") == 4 and src.count('"User-Agent": f"MapleClassicExpOverlay/{VERSION}"') == 4)
+      src.count("urllib.request.Request(") == 4 and src.count('"User-Agent": f"SolunaExpOverlay/{VERSION}"') == 4)
 
 # shadow mode (shadow.py): reader v2's counts and time go in the report once there are any
 fresh()

@@ -1,4 +1,6 @@
-# Maple Classic Exp Overlay: the full guide
+# SOLUNA EXP Overlay: the full guide
+
+> This guide comes from the original project, [Maple Classic Exp Overlay](https://github.com/beanguri/Maple-Classic-Exp-Overlay) by beanguri, with the SOLUNA changes written in. The pictures show the original's gold colours; this copy is violet.
 
 The short version is in the [README](../README.md). This page has everything else.
 
@@ -7,7 +9,7 @@ The short version is in the [README](../README.md). This page has everything els
 ## How to use it
 
 1. **Start MapleStory.** Windowed, borderless or fullscreen all work, at any size.
-2. **Open Maple Classic Exp Overlay.** It finds the game window by itself.
+2. **Open SOLUNA EXP Overlay.** It finds the game window by itself.
 3. **Move the overlay so it doesn't cover these parts of the game:**
    - the minimap (top left)
    - the EXP bar (bottom)
@@ -96,8 +98,7 @@ Click the **log icon** (top left, next to the status pill) to open the log. It's
 - **Hotkeys.** Turn them on or off, and change them. See [Hotkeys](#hotkeys).
 - **Always on top of other windows.** Keeps the overlay above the game. It's on by default.
 - **Check for updates when it starts.** On by default. See [Updates](#updates).
-- **Share my 15-minute runs.** See [Best maps for your class](#best-maps-for-your-class).
-- **Send daily health reports.** Once a day, a short anonymous summary of how well the overlay reads your game. See [Privacy](privacy.md).
+- **Link to SOLUNA.** Paste the code from `/overlay link` in the guild's Discord. While you train, the overlay then tells the guild bot your level, class, map, party size and your EXP and mesos numbers once a minute, so your map's board shows your EXP/hr and the bot answers your check-ins for you. **Unlink** stops it. See [Privacy](privacy.md).
 - **Open data folder.** Opens the folder where your log and settings are saved.
 - **Check for updates.** Checks right now.
 - **Report a bug.** See below.
@@ -117,22 +118,9 @@ Mesos/hr is what you pick up. **Net mesos/hr** takes off what the potions you dr
 
 ## Best maps for your class
 
-**[mcwo.app](https://mcwo.app)** shows which maps give the most EXP/hr and mesos/hr for your class and level, solo or in a party, from real hours farmed by players. Click **Best maps** at the top of the overlay to open it, already filled in for you.
+**Best maps** at the top of the overlay opens **[mcwo.app](https://mcwo.app)**, the original project's website, in your browser, already set to your level, party size and class. It shows which maps give the most EXP/hr and mesos/hr, from hours farmed by players of the original overlay.
 
-- **Enter your level and whether you're solo or in a party, then pick your class and path.** Paths are named after their 4th job, like Night Lord or Bishop, and include the jobs before it (Shadower is Bandits, Chief Bandits and Shadowers). Under Lv 30 you're still 1st job, so Path is greyed out and you see what every player of your class gets.
-- **Around your level** starts at 3 levels either way. If a map doesn't have enough players that close, it widens to 5 levels, and the row says so ("wider range"). Parties of any size count together.
-- **The top 5 maps show first.** Click **Show more maps** under them to see the rest.
-- **Each map shows** its EXP/hr and mesos/hr, and how many players and hours of farming it's based on. The dots on each line are players' typical runs, coloured by how their level compares to yours.
-- **Include new players:** a new player's runs only count after 24 hours and 4 runs, so the site starts strict. Tick **Include new players** to see them too. Those maps are labelled, the new players' dots are faded, and maps with a name the game doesn't list are never shown from new players.
-- **Sort and filter** the list, open **Details** on a map (EXP/hr by party size and by level), or switch to the **Leveling ladder** to see which maps to use as you level. **Copy link** shares exactly what you're looking at.
-
-![The best-maps website, with a map's details open](screenshot-site.png)
-
-- **It's built from clean 15-minute runs:** 15 minutes of non-stop farming on one map with the same party size. The log shows your progress ("15-min run: 7 of 15 min"). For the site, 15 seconds without EXP ends a run (whatever your log's setting), a run where a shop, storage or trade window was open is never shared, and a run is shared only once the overlay has read your party size.
-- **Mesos only when they can be trusted:** a run is sent with mesos only if you looked at your inventory at the start and within 30 seconds after the end. Otherwise it is sent with EXP only. If you pause right after a run, the overlay may ask you to open the inventory.
-- **Sharing is your choice.** The first time you start the overlay, it asks whether to share your runs. You can change it any time in ⚙.
-- **What's shared:** the map, your level, class and party size, the EXP and mesos you got (EXP only if the mesos couldn't be trusted), and a random ID for your copy of the overlay. Never your character's name, and never anything about potions.
-- **Keeping it honest:** the site uses the typical (median) run, counts each player once, leaves out runs far from what other players get there, a new player's runs only count after 24 hours and 4 runs, and a map is only ranked once 3 different players have farmed it (before that, it's early data: hidden unless you untick **Hide early data**, and greyed out). Every player's typical run is a dot on the chart, so anything odd is easy to spot.
+**This copy never sends your runs to that site.** Its author asks changed copies not to, so the sharing switches are gone. If you want your runs to count there, use the original overlay.
 
 ## How accurate is it?
 
@@ -156,7 +144,7 @@ Every version is tested against thousands of misread numbers, and against real s
 
 | Problem | Try this |
 |---|---|
-| An error pops up when you open Maple Classic Exp Overlay.exe | Extract the zip first (see [How to install](../README.md#how-to-install)). It can't run from inside the zip or away from its folder. |
+| An error pops up when you open SOLUNA EXP Overlay.exe | Extract the zip first (see [How to install](../README.md#how-to-install)). It can't run from inside the zip or away from its folder. |
 | "MapleStory window not found" | Start the game first. If it's minimized, bring it back up. |
 | "Can't find the EXP bar" | Make sure nothing covers the EXP bar at the bottom of the game, including the overlay. If the game window is very small, make it bigger. |
 | View capture shows the wrong part of the screen | If the button says **Follow game**, click it. |
@@ -168,23 +156,16 @@ Every version is tested against thousands of misread numbers, and against real s
 | "This window is covering..." | Drag the overlay to another spot. |
 | Numbers stopped updating, or anything else | Please report it (see below). |
 
-**To report a bug,** click **Report a bug** in ⚙ (or **Something's wrong? Report a bug** in View capture) and pick a way:
-- **Send to the developer** (no account needed): write what went wrong, open *What will be sent* to see exactly what goes (text only, no pictures), and click **Send**. You can send up to 3 a day.
-- **Report on GitHub** (you need a free GitHub account, and you can add pictures):
-1. Your browser opens a bug report on GitHub, already filled in with your version and what the overlay was reading. Nothing personal is included, and nothing is sent until you click Submit.
-2. A folder opens with **bug-report.png** (what the overlay read: the EXP bar, mesos, class and map name) and **bug-report.txt** (how it's doing: your screen and game window size, what it found, what it last said, and any errors). Drag both into the report. Neither has your character name or Windows user name. It also asks if you want to save a small picture of the whole game window: that one can show chat and names, so it's saved only if you say yes, and you choose whether to attach it.
-3. Write a sentence about what went wrong, and click **Submit**. (You need a free GitHub account.)
+**To report a bug,** click **Report a bug** in ⚙ (or **Something's wrong? Report a bug** in View capture):
+1. Your browser opens a bug report on this copy's GitHub page, already filled in with your version and what the overlay was reading. Nothing personal is included, and nothing is sent until you click Submit.
+2. A folder opens with **bug-report.png** and **bug-report.txt**. Drag both into the report.
+3. Write a sentence about what went wrong, and click **Submit**. (You need a free GitHub account.) Or just tell an officer in Discord.
 
 ## Updates
 
-This is a beta, and I'm still adding features and fixing things.
-
-**New name:** since v0.9.3 it's called Maple Classic Exp Overlay. It used to be Maple EXP/hr. Your log and settings carry over.
-
 **When a new version is out,** the overlay tells you when you start it, and shows what's new. Click **Get the update** to open the download page, or **Not now** / **Skip this version** if you'd rather wait.
 
-**To update:** download the newest zip (or .dmg on a Mac) from the [download page](https://github.com/beanguri/Maple-Classic-Exp-Overlay/releases/latest) and use it instead of the old folder. Your log, notes and settings stay, because they're saved separately (⚙ → **Open data folder** shows where).
+**To update:** download the newest zip from the [download page](https://github.com/hello-heystarky/soluna-exp-overlay/releases/latest) and use it instead of the old folder. Your log, notes and settings stay, because they're saved separately (⚙ → **Open data folder** shows where).
 
 **To remove it:** delete its folder. To also delete your log and settings, delete the folder that **Open data folder** opens.
 
-See [CHANGELOG.md](../CHANGELOG.md) for what changed in each version.
